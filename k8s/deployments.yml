@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: songs-deployment
+  namespace: k8s-program
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: songs-ms
+  template:
+    metadata:
+      labels:
+        app: songs-ms
+    spec:
+      containers:
+        - name: songs-container
+          image: song-image:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8081
+          env:
+            - name: SONGS_DB_URL
+              value: songs-db-service
+            - name: SONGS_DB_PORT
+              value: "5432"
+          volumeMounts:
+            - mountPath: /data
+              name: songs-volume
+      volumes:
+        - name: songs-volume
+          persistentVolumeClaim:
+            claimName: songs-pvc
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: resources-deployment
+  namespace: k8s-program
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: resources-ms
+  template:
+    metadata:
+      labels:
+        app: resources-ms
+    spec:
+      containers:
+        - name: resources-container
+          image: resource-image:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          env:
+            - name: RESOURCES_DB_URL
+              value: resources-db-service
+            - name: RESOURCES_DB_PORT
+              value: "5432"
