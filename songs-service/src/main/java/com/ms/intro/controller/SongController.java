@@ -45,7 +45,7 @@ public class SongController {
                 });
         SongData savedMeta = SongDtoToDomainMapper.INSTANCE.songToCarDto(song);
         savedMeta = songRepo.save(savedMeta);
-        return new IdDto(savedMeta.getId());
+        return new IdDto(savedMeta.getId(), savedMeta.getGenre());
     }
 
     @DeleteMapping
