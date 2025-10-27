@@ -45,17 +45,15 @@ public class ResourcesController  {
         }
         ResourceDomain savedResource = null;
         try {
-            savedResource = service.saveResource(file.getBytes());
+            return service.saveResource(file.getBytes());
         } catch(IOException e) {
             throw new CannotUploadFileException(e);
         }
-        return new IdDto(savedResource.getId());
     }
     @PostMapping( consumes = "audio/mpeg")
     @ResponseStatus(value = HttpStatus.OK)
     public IdDto createResource(@RequestBody byte[] bytes) {
-        var savedResource = service.saveResource(bytes);
-        return new IdDto(savedResource.getId());
+        return service.saveResource(bytes);
     }
 
     @GetMapping(path = "/{id}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)

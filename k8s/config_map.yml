@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: k8s-program
+data:
+  RESOURCES_DB_URL: resources-db-service
+  RESOURCES_DB_PORT: "5432"
+  SONGS_DB_URL: songs-db-service
+  SONGS_DB_PORT: "5432"
+  SONG_SERVICE_URL: song-service.k8s-program.svc.cluster.local
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: db-init-scripts
+  namespace: k8s-program
+data:
+  resources-init.sql: |
+    CREATE TABLE IF NOT EXISTS resources (
+        id SERIAL PRIMARY KEY,
+        blob BYTEA
+    );
+
+  songs-init.sql: |
+    CREATE TABLE IF NOT EXISTS songs (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(255),
+        artist VARCHAR(255),
+        album VARCHAR(255),
+        length VARCHAR(50),
+        resource_id INTEGER UNIQUE NOT NULL,
+        year VARCHAR(50)
+    );

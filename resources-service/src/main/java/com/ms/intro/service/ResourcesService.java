@@ -2,10 +2,13 @@ package com.ms.intro.service;
 
 import com.ms.intro.client.SongServiceClient;
 import com.ms.intro.domain.ResourceDomain;
+import com.ms.intro.dto.IdDto;
 import com.ms.intro.dto.SongDataDto;
+import com.ms.intro.dto.SongDataUploadedResponse;
 import com.ms.intro.exceptions.FileNotExistException;
 import com.ms.intro.repository.ResourcesRepo;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
 
@@ -21,16 +24,18 @@ public class ResourcesService {
     private final SongServiceClient songMsClient;
     private final SongDataParserService dataParcerService;
 
-    public ResourceDomain saveResource(byte[] bytes) {
+    public IdDto saveResource(byte[] bytes) {
         ResourceDomain savedRes = repo.save(new ResourceDomain(bytes));
-        try{
+        try {
             SongDataDto dataDto = dataParcerService.getSongData(bytes);
             dataDto.setResourceId(savedRes.getId());
-            songMsClient.saveSongMetadata(dataDto);
+            SongDataUploadedResponse response = songMsClient.saveSongMetadata(dataDto).getBody();
+            String genre = response == null ? null : response.genre();
+            return new IdDto(savedRes.getId(), genre);
         } catch (Exception e) {
             System.out.println("ERROR while retrieving and sending metadata: " + e.getMessage());
+            return new IdDto(savedRes.getId(), null);
         }
-        return savedRes;
     }
 
     public ByteArrayResource getResource(Integer id) {
@@ -39,11 +44,11 @@ public class ResourcesService {
         return new ByteArrayResource(resource.getBlob());
     }
 
-    public List<Integer> deleteResources(Stream<ResourceDomain> resources){
+    public List<Integer> deleteResources(Stream<ResourceDomain> resources) {
         List<Integer> removedIds = delete(resources).mapToObj(Integer::valueOf).toList();
         try {
             songMsClient.deleteSongsMetadata(removedIds);
-        } catch(Exception e) {
+        } catch (Exception e) {
             // hide
         }
         return removedIds;
