@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "k8s-program.labels" . | nindent 4 }}
+data:
+  RESOURCES_DB_URL: resources-db-service
+  RESOURCES_DB_PORT: "5432"
+  SONGS_DB_URL: songs-db-service
+  SONGS_DB_PORT: "5432"
+  SONG_SERVICE_URL: song-service.{{ .Values.namespace }}.svc.cluster.local
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: db-init-scripts
+  namespace: {{ .Values.namespace }}
+data:
+  resources-init.sql: |
+    CREATE TABLE IF NOT EXISTS resources (
+        id SERIAL PRIMARY KEY,
+        blob BYTEA
+    );
+
+  songs-init.sql: |
+    CREATE TABLE IF NOT EXISTS songs (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(255),
+        artist VARCHAR(255),
+        album VARCHAR(255),
+        length VARCHAR(50),
+        resource_id INTEGER UNIQUE NOT NULL,
+        year VARCHAR(50)
+    );
