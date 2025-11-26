@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Chart.Name }}-ingress
+  namespace: {{ .Values.namespace }}
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: localhost
+      http:
+        paths:
+          - path: /songs-app(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: song-service
+                port:
+                  number: 8081
+          - path: /resources-app(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: resource-service
+                port:
+                  number: 8080
