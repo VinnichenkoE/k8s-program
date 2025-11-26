@@ -4,14 +4,13 @@ metadata:
   name: song-service
   namespace: {{ .Values.namespace }}
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: songs-ms
   ports:
     - protocol: TCP
       port: 8081
       targetPort: 8081
-      nodePort: 30081
 
 ---
 apiVersion: v1
@@ -20,14 +19,13 @@ metadata:
   name: resource-service
   namespace: {{ .Values.namespace }}
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: resources-ms
   ports:
     - protocol: TCP
       port: 8080
       targetPort: 8080
-      nodePort: 30080
 
 ---
 
